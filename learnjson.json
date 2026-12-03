@@ -1,0 +1,10 @@
+{
+    "project": "Markov Chatbot",
+    "version": 2,
+    "active": true,
+    "tags": [
+        "nlp",
+        "python"
+    ],
+    "notes": null
+}

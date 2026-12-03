@@ -1,0 +1,6 @@
+{
+  "name": "SparkClean",
+  "description": "Modern, reliable residential and commercial cleaning services for homes and small businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
