@@ -1,4 +1,6 @@
+import re
 import time
+from collections import Counter
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -57,7 +59,11 @@ def crawl(start_url, max_pages=5):
             junk.decompose()
 
         text = soup.get_text(separator=" ", strip=True)
-        page[current_url] = text
+        cleaned_text = cleaner(text)
+        page[current_url] = cleaned_text
+        
+        tokens = get_token_words(text)
+        print(tokens)
 
         for link in internal_links:
             if link in queue or link in visited:
@@ -69,16 +75,60 @@ def crawl(start_url, max_pages=5):
     return page
 
 
+def cleaner(text):
+    cleaned_text = re.sub(r"[^\w\s]", "", text)
+    cleaned_text = re.sub(r"\s+", " ", cleaned_text).strip()
+    return cleaned_text.lower()
+
+def get_token_words(text):
+    STOP_WORDS = {
+        # Articles, conjunctions & prepositions
+        "a", "an", "the", "and", "but", "or", "nor", "for", "yet", "so",
+        "in", "on", "at", "to", "from", "by", "with", "about", "against",
+        "between", "into", "through", "during", "before", "after", "above",
+        "below", "up", "down", "of", "off", "over", "under", "again", "further",
+        "then", "once", "as", "until", "while",
+
+        # Pronouns
+        "i", "me", "my", "myself", "we", "our", "ours", "ourselves",
+        "you", "your", "yours", "yourself", "yourselves",
+        "he", "him", "his", "himself", "she", "her", "hers", "herself",
+        "it", "its", "itself", "they", "them", "their", "theirs", "themselves",
+        "what", "which", "who", "whom", "this", "that", "these", "those",
+
+        # Auxiliary & common verbs
+        "am", "is", "are", "was", "were", "be", "been", "being",
+        "have", "has", "had", "having", "do", "does", "did", "doing",
+        "can", "could", "will", "would", "shall", "should", "may", "might", "must",
+
+        # Common adverbs, negations & contractions (with and without apostrophes)
+        "not", "no", "very", "too", "also", "just", "only", "own", "same",
+        "than", "now", "here", "there", "when", "where", "why", "how",
+        "all", "any", "both", "each", "few", "more", "most", "other", "some", "such",
+        "dont", "don't", "doesnt", "doesn't", "didnt", "didn't",
+        "isnt", "isn't", "arent", "aren't", "wasnt", "wasn't", "werent", "weren't",
+        "havent", "haven't", "hasnt", "hasn't", "hadnt", "hadn't",
+        "wont", "won't", "wouldnt", "wouldn't", "cant", "can't", "couldnt", "couldn't",
+        "shouldnt", "shouldn't", "im", "i'm", "youre", "you're", "hes", "he's",
+        "shes", "she's", "it's", "we're", "theyre", "they're",
+        "ive", "i've", "youve", "you've", "weve", "we've", "theyve", "they've"
+    }
+    cleaned_word = cleaner(text)
+    tokens = [word for word in cleaned_word.split() if word not in STOP_WORDS]
+    word_count = Counter(tokens)
+    return word_count
+
+
 if __name__ == "__main__":
     url = "https://webscraper.io/test-sites"
-    pages = crawl(url)
+    pages = crawl(url,1)
 
-    print("\n==========================")
-    print("     Scraping Result")
-    print("==========================")
+    # print("\n==========================")
+    # print("     Scraping Result")
+    # print("==========================")
 
-    for i, (url, text) in enumerate(pages.items(), start=1):
-        print(f"({i}). Url: {url} \nText: {text.strip()}\n")
+    # for i, (url, text) in enumerate(pages.items(), start=1):
+    #     print(f"({i}). Url: {url} \nText: {text.strip()}\n")
 
     # data = fetch(url)
     # soup = BeautifulSoup(data, "lxml")
